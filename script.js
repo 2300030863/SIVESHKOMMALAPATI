@@ -1193,7 +1193,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const currentTime = new Date().getTime();
             const tapLength = currentTime - lastTap;
             if (tapLength < 350 && tapLength > 0) {
-                const url = img.getAttribute('data-url') || 'https://secure-vault-delta-virid.vercel.app/';
+                const url = img.getAttribute('data-url') || 'https://docqevrilo.vercel.app/';
                 window.open(url, '_blank', 'noopener,noreferrer');
                 e.preventDefault();
             }
