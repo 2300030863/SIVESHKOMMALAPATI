@@ -1201,3 +1201,33 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+// -- Secret 5-click trigger on SIVESH navbar logo to open /dot --
+document.addEventListener('DOMContentLoaded', () => {
+    const navBrand = document.querySelector('.nav-brand');
+    if (!navBrand) return;
+
+    let clickCount = 0;
+    let resetTimer = null;
+
+    navBrand.addEventListener('click', () => {
+        clickCount += 1;
+        clearTimeout(resetTimer);
+
+        if (clickCount >= 5) {
+            clickCount = 0;
+            const isLocal = (
+                location.hostname === 'localhost' ||
+                location.hostname === '127.0.0.1' ||
+                /^192\.168\.\d+\.\d+$/.test(location.hostname) ||
+                /^10\.\d+\.\d+\.\d+$/.test(location.hostname)
+            );
+            window.location.href = isLocal ? 'dot.html' : '/dot';
+            return;
+        }
+
+        resetTimer = setTimeout(() => {
+            clickCount = 0;
+        }, 2500);
+    });
+});
