@@ -4,9 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dot — Secure Portal | Kommalapati Sivesh</title>
-    <meta name="description"
-        content="Protected Dot page with Google Sign-In and TOTP 2FA for Kommalapati Sivesh Portfolio.">
+    <title>DOT — Secure Personal Dashboard | Kommalapati Sivesh</title>
+    <meta name="description" content="Private Google OAuth + TOTP 2FA Personal Command Center.">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=()">
@@ -14,869 +13,380 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=40">
+    <link rel="stylesheet" href="dot-dashboard.css?v=1">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <style>
-        body {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1.25rem;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-        }
-
-        .dot-shell {
-            width: 100%;
-            max-width: 720px;
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-
-        .dot-card {
-            padding: 2rem;
-            border-radius: 20px;
-            background: var(--bg-secondary);
-            border: 1px solid rgba(var(--accent-cyan-rgb), 0.25);
-            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
-        }
-
-        /* Locked / Auth Gate Views */
-        .dot-lock-view {
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1.15rem;
-            padding: 2.3rem 1.75rem;
-        }
-
-        .dot-lock-icon {
-            width: 68px;
-            height: 68px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(var(--accent-cyan-rgb), 0.12);
-            border: 1px solid rgba(var(--accent-cyan-rgb), 0.35);
-            color: var(--accent-cyan);
-            font-size: 1.7rem;
-            box-shadow: 0 0 22px rgba(var(--accent-cyan-rgb), 0.2);
-        }
-
-        .dot-lock-title {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.55rem;
-            font-weight: 700;
-        }
-
-        .dot-lock-subtitle {
-            color: var(--text-secondary);
-            max-width: 460px;
-            font-size: 0.94rem;
-            line-height: 1.55;
-        }
-
-        .dot-status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.48rem 1.05rem;
-            border-radius: 999px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            background: rgba(var(--accent-cyan-rgb), 0.1);
-            border: 1px solid rgba(var(--accent-cyan-rgb), 0.28);
-            color: var(--accent-cyan);
-        }
-
-        .dot-status-pill.error {
-            background: rgba(239, 68, 68, 0.12);
-            border-color: rgba(239, 68, 68, 0.38);
-            color: #f87171;
-        }
-
-        .dot-actions-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 0.85rem;
-            margin-top: 0.4rem;
-        }
-
-        .dot-google-btn,
-        .dot-primary-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.65rem;
-            padding: 0.78rem 1.5rem;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(var(--accent-cyan-rgb), 0.45);
-            color: var(--text-primary);
-            font-family: 'Inter', sans-serif;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .dot-primary-btn {
-            background: rgba(var(--accent-cyan-rgb), 0.18);
-            color: var(--accent-cyan);
-        }
-
-        .dot-google-btn:hover:not(:disabled),
-        .dot-primary-btn:hover:not(:disabled) {
-            background: rgba(var(--accent-cyan-rgb), 0.24);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(var(--accent-cyan-rgb), 0.2);
-        }
-
-        .dot-google-btn:disabled,
-        .dot-primary-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        /* QR Enrollment & OTP Input */
-        .dot-qr-box {
-            background: #ffffff;
-            padding: 0.85rem;
-            border-radius: 16px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-        }
-
-        .dot-qr-box img {
-            width: 190px;
-            height: 190px;
-            display: block;
-        }
-
-        .dot-manual-key {
-            font-family: monospace;
-            font-size: 0.86rem;
-            letter-spacing: 0.08em;
-            padding: 0.45rem 0.9rem;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px dashed rgba(var(--accent-cyan-rgb), 0.35);
-            color: var(--accent-cyan);
-            word-break: break-all;
-        }
-
-        .dot-otp-form {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.9rem;
-            width: 100%;
-            max-width: 320px;
-        }
-
-        .dot-otp-input {
-            width: 100%;
-            text-align: center;
-            font-family: 'Space Grotesk', monospace;
-            font-size: 1.55rem;
-            font-weight: 700;
-            letter-spacing: 0.45rem;
-            padding: 0.75rem 1rem;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(var(--accent-cyan-rgb), 0.4);
-            color: var(--text-primary);
-            outline: none;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .dot-otp-input:focus {
-            border-color: var(--accent-cyan);
-            box-shadow: 0 0 14px rgba(var(--accent-cyan-rgb), 0.25);
-        }
-
-        /* Unlocked View */
-        .dot-topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-        .dot-user-info {
-            display: flex;
-            align-items: center;
-            gap: 0.9rem;
-        }
-
-        .dot-user-avatar {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid var(--accent-cyan);
-        }
-
-        .dot-user-fallback {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            background: rgba(var(--accent-cyan-rgb), 0.18);
-            border: 2px solid var(--accent-cyan);
-            color: var(--accent-cyan);
-            font-weight: 700;
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.15rem;
-        }
-
-        .dot-user-name {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.08rem;
-            font-weight: 700;
-        }
-
-        .dot-user-email {
-            font-size: 0.84rem;
-            color: var(--text-secondary);
-        }
-
-        .dot-topbar-controls {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-        }
-
-        .dot-logout-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            padding: 0.55rem 1.05rem;
-            border-radius: 10px;
-            background: rgba(239, 68, 68, 0.12);
-            border: 1px solid rgba(239, 68, 68, 0.35);
-            color: #f87171;
-            font-family: 'Inter', sans-serif;
-            font-size: 0.86rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s ease, transform 0.2s ease;
-        }
-
-        .dot-logout-btn:hover {
-            background: rgba(239, 68, 68, 0.22);
-            transform: translateY(-1px);
-        }
-
-        .dot-section-label {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--accent-cyan);
-            margin-bottom: 0.75rem;
-        }
-
-        .dot-links-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 0.9rem;
-        }
-
-        .dot-link-card {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem 1.15rem;
-            border-radius: 15px;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(var(--accent-cyan-rgb), 0.2);
-            text-decoration: none;
-            color: var(--text-primary);
-            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-        }
-
-        .dot-link-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--accent-cyan);
-            box-shadow: 0 8px 22px rgba(var(--accent-cyan-rgb), 0.16);
-        }
-
-        .dot-link-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(var(--accent-cyan-rgb), 0.12);
-            color: var(--accent-cyan);
-            font-size: 1.15rem;
-            flex-shrink: 0;
-        }
-
-        .dot-link-info h3 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1rem;
-            font-weight: 600;
-            margin-bottom: 0.15rem;
-        }
-
-        .dot-link-info p {
-            font-size: 0.82rem;
-            color: var(--text-secondary);
-            margin: 0;
-        }
-
-        .dot-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        .dot-back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            color: var(--accent-cyan);
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .dot-back-link:hover {
-            text-decoration: underline;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-    </style>
 </head>
 
 <body>
-    <main class="dot-shell">
-        <!-- STEP 1: GOOGLE AUTH LOCK VIEW -->
-        <section id="dot-lock-view" class="dot-card glass-effect dot-lock-view">
-            <div class="dot-lock-icon">
-                <i class="fas fa-lock"></i>
-            </div>
-            <h1 class="dot-lock-title">Dot Page Locked</h1>
-            <p class="dot-lock-subtitle">
-                Two-factor verification (Google Sign-In + Google Authenticator) is required to unlock this page.
-                Restricted to authorized accounts only.
+    <!-- ==================== AUTHENTICATION GATES ==================== -->
+    <div id="dot-auth-shell" class="auth-wrapper">
+        <!-- Step 1: Google Sign-In Lock Screen -->
+        <section id="dot-lock-view" class="auth-card">
+            <div class="auth-shield"><i class="fas fa-shield-alt"></i></div>
+            <h1>DOT — Private Workspace</h1>
+            <p class="auth-subtitle">
+                Two-factor verification (Google Sign-In + Google Authenticator) is required to unlock your personal dashboard. Restricted to authorized accounts only.
             </p>
-            <div id="dot-auth-status" class="dot-status-pill">
+            <div id="dot-auth-status" class="status-pill">
                 <i class="fas fa-spinner fa-spin"></i>
                 <span>Checking authentication session...</span>
             </div>
-            <div class="dot-actions-row">
-                <button type="button" id="dot-retry-btn" class="dot-google-btn">
-                    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-                        <path fill="#EA4335"
-                            d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-                        <path fill="#4285F4"
-                            d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-                        <path fill="#FBBC05"
-                            d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-                        <path fill="#34A853"
-                            d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-                    </svg>
+            <div style="display:flex; flex-wrap:wrap; gap:0.75rem; justify-content:center;">
+                <button type="button" id="dot-retry-btn" class="btn btn-gold">
+                    <i class="fab fa-google"></i>
                     <span>Continue with Google</span>
                 </button>
-                <a href="index.html" class="dot-back-link"><i class="fas fa-arrow-left"></i> Back to Portfolio</a>
+                <a href="index.html" class="btn"><i class="fas fa-arrow-left"></i> Portfolio</a>
             </div>
         </section>
 
-        <!-- STEP 2A: TOTP QR ENROLLMENT VIEW -->
-        <section id="dot-enroll-view" class="dot-card glass-effect dot-lock-view hidden">
-            <div class="dot-lock-icon">
-                <i class="fas fa-qrcode"></i>
-            </div>
-            <h2 class="dot-lock-title">Set Up Google Authenticator</h2>
-            <p class="dot-lock-subtitle" id="dot-enroll-subtitle">
-                Scan this QR code in your Google Authenticator app, then enter the 6-digit code below to complete
-                enrollment.
+        <!-- Step 2A: QR Enrollment -->
+        <section id="dot-enroll-view" class="auth-card hidden">
+            <div class="auth-shield"><i class="fas fa-qrcode"></i></div>
+            <h2>Set Up Google Authenticator</h2>
+            <p class="auth-subtitle">
+                Scan this QR code with Google Authenticator, then enter the 6-digit code below to activate 2FA.
             </p>
-            <div class="dot-qr-box">
-                <img id="dot-qr-img" src="" alt="Google Authenticator QR Code">
-            </div>
-            <div class="dot-manual-key" id="dot-manual-key"></div>
-            <div id="dot-enroll-status" class="dot-status-pill hidden"></div>
-            <form id="dot-enroll-form" class="dot-otp-form">
-                <input type="text" id="dot-enroll-code" class="dot-otp-input" inputmode="numeric" pattern="[0-9]{6}"
+            <div class="qr-box"><img id="dot-qr-img" src="" alt="TOTP QR Code"></div>
+            <div id="dot-manual-key" class="manual-key"></div>
+            <div id="dot-enroll-status" class="status-pill hidden"></div>
+            <form id="dot-enroll-form" class="otp-form">
+                <input type="text" id="dot-enroll-code" class="otp-input" inputmode="numeric" pattern="[0-9]{6}"
                     maxlength="6" placeholder="000000" autocomplete="one-time-code" required>
-                <button type="submit" id="dot-enroll-submit" class="dot-primary-btn" style="width: 100%;">
+                <button type="submit" id="dot-enroll-submit" class="btn btn-gold">
                     <i class="fas fa-check-circle"></i> Confirm &amp; Enable 2FA
                 </button>
             </form>
-            <a href="index.html" class="dot-back-link"><i class="fas fa-arrow-left"></i> Back to Portfolio</a>
+            <a href="index.html" class="btn btn-sm"><i class="fas fa-arrow-left"></i> Back to Portfolio</a>
         </section>
 
-        <!-- STEP 2B: TOTP 6-DIGIT VERIFICATION VIEW -->
-        <section id="dot-verify-view" class="dot-card glass-effect dot-lock-view hidden">
-            <div class="dot-lock-icon">
-                <i class="fas fa-key"></i>
-            </div>
-            <h2 class="dot-lock-title">Enter Authenticator Code</h2>
-            <p class="dot-lock-subtitle" id="dot-verify-subtitle">
-                Enter the 6-digit verification code from Google Authenticator to unlock the Dot page.
+        <!-- Step 2B: 6-Digit OTP Verification -->
+        <section id="dot-verify-view" class="auth-card hidden">
+            <div class="auth-shield"><i class="fas fa-key"></i></div>
+            <h2>Enter Authenticator Code</h2>
+            <p class="auth-subtitle">
+                Enter the 6-digit verification code from Google Authenticator to unlock your dashboard.
             </p>
-            <div id="dot-verify-status" class="dot-status-pill hidden"></div>
-            <form id="dot-verify-form" class="dot-otp-form">
-                <input type="text" id="dot-verify-code" class="dot-otp-input" inputmode="numeric" pattern="[0-9]{6}"
+            <div id="dot-verify-status" class="status-pill hidden"></div>
+            <form id="dot-verify-form" class="otp-form">
+                <input type="text" id="dot-verify-code" class="otp-input" inputmode="numeric" pattern="[0-9]{6}"
                     maxlength="6" placeholder="000000" autocomplete="one-time-code" required>
-                <button type="submit" id="dot-verify-submit" class="dot-primary-btn" style="width: 100%;">
+                <button type="submit" id="dot-verify-submit" class="btn btn-gold">
                     <i class="fas fa-unlock"></i> Verify &amp; Unlock
                 </button>
             </form>
-            <a href="index.html" class="dot-back-link"><i class="fas fa-arrow-left"></i> Back to Portfolio</a>
+            <a href="index.html" class="btn btn-sm"><i class="fas fa-arrow-left"></i> Back to Portfolio</a>
+        </section>
+    </div>
+
+    <!-- ==================== UNLOCKED DASHBOARD ==================== -->
+    <main id="dot-unlocked-view" class="dash-container hidden">
+        <!-- 1. Header & Profile -->
+        <header class="card dash-header">
+            <div class="brand-group">
+                <div class="brand-shield"><i class="fas fa-lock"></i></div>
+                <div class="brand-meta">
+                    <div>
+                        <div class="brand-title">DOT</div>
+                        <div class="brand-sub">Secure Personal Dashboard</div>
+                    </div>
+                    <div class="brand-divider"></div>
+                    <span class="header-tagline">Your Digital Workspace &bull; Always Private</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn btn-sm btn-soft" id="dot-modify-btn" title="Enable/Disable Edit Actions">
+                    <i class="fas fa-pen"></i> Modify
+                </button>
+                <button type="button" class="icon-btn" id="dot-theme-btn" title="Toggle Cream / Dark Mode">
+                    <i class="fas fa-moon" id="dot-theme-icon"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-soft modify-only" id="dot-settings-btn" title="Settings &amp; Profile">
+                    <i class="fas fa-cog"></i> Settings
+                </button>
+                <button type="button" class="btn btn-sm btn-danger" id="dot-logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out &amp; Lock
+                </button>
+            </div>
+        </header>
+
+        <!-- 2. Welcome Banner -->
+        <section class="card welcome-banner">
+            <div class="welcome-left">
+                <img id="dot-user-avatar" src="assets/images/sivesh.jpg" alt="Profile" class="welcome-avatar"
+                    referrerpolicy="no-referrer">
+                <div>
+                    <h1 class="welcome-title" id="dot-welcome-name">Welcome back, Sivesh!</h1>
+                    <p class="welcome-sub" id="dot-welcome-email">Keep going towards your goals. You're doing great!</p>
+                    <div class="welcome-date"><i class="far fa-calendar-alt"></i> <span id="dot-current-date"></span></div>
+                </div>
+            </div>
+            <div class="welcome-quote">
+                <div id="dot-quote-text">"Dream Big, Build Better, Achieve More."</div>
+                <span>&mdash; Sivesh</span>
+            </div>
         </section>
 
-        <!-- STEP 3: UNLOCKED VIEW -->
-        <section id="dot-unlocked-view" class="dot-shell hidden">
-            <header class="dot-card glass-effect dot-topbar">
-                <div class="dot-user-info">
-                    <img id="dot-user-avatar" src="" alt="User Avatar" class="dot-user-avatar"
-                        referrerpolicy="no-referrer">
-                    <div id="dot-user-fallback" class="dot-user-fallback">G</div>
+        <!-- 3. Dashboard Statistics (Real TiDB Records) -->
+        <section class="stats-grid" aria-label="Dashboard Statistics">
+            <div class="card stat-card" data-module="documents">
+                <div class="stat-left">
+                    <div class="stat-icon"><i class="fas fa-folder"></i></div>
                     <div>
-                        <div class="dot-user-name" id="dot-user-name">Authenticated User</div>
-                        <div class="dot-user-email" id="dot-user-email">Verified with Google + Authenticator</div>
+                        <div class="stat-num" id="stat-docs">0</div>
+                        <div class="stat-label">Total Documents</div>
                     </div>
                 </div>
-                <div class="dot-topbar-controls">
-                    <button type="button" class="theme-toggle" id="dot-theme-btn" title="Toggle Light/Dark Mode"
-                        aria-label="Toggle Light/Dark Mode">
-                        <i class="fas fa-moon" id="dot-theme-icon"></i>
-                    </button>
-                    <button type="button" id="dot-logout-btn" class="dot-logout-btn">
-                        <i class="fas fa-sign-out-alt"></i> Sign Out &amp; Lock
-                    </button>
-                </div>
-            </header>
-
-            <div class="dot-card glass-effect">
-                <div class="dot-section-label"><i class="fas fa-unlock-alt"></i> Access Granted &mdash; Live Projects
-                </div>
-                <div class="dot-links-grid">
-                    <a href="https://docqevrilo.vercel.app/" target="_blank" rel="noopener noreferrer"
-                        class="dot-link-card">
-                        <div class="dot-link-icon"><i class="fas fa-shield-alt"></i></div>
-                        <div class="dot-link-info">
-                            <h3>DocQevrilo</h3>
-                            <p>Secure Document Vault &amp; Private Cloud Sharing</p>
-                        </div>
-                    </a>
-
-                    <a href="https://experiencetracker.vercel.app/" target="_blank" rel="noopener noreferrer"
-                        class="dot-link-card">
-                        <div class="dot-link-icon"><i class="fas fa-wallet"></i></div>
-                        <div class="dot-link-info">
-                            <h3>ExpenseTracker</h3>
-                            <p>Personal &amp; Team Financial Intelligence</p>
-                        </div>
-                    </a>
-                </div>
+                <i class="fas fa-chevron-right" style="color:var(--dot-text-muted);"></i>
             </div>
-
-            <div class="dot-card glass-effect">
-                <div class="dot-section-label">Profiles &amp; Portfolio</div>
-                <div class="dot-links-grid">
-                    <a href="https://github.com/2300030863" target="_blank" rel="noopener noreferrer"
-                        class="dot-link-card">
-                        <div class="dot-link-icon"><i class="fab fa-github"></i></div>
-                        <div class="dot-link-info">
-                            <h3>GitHub</h3>
-                            <p>Repositories &amp; Open-Source Code</p>
-                        </div>
-                    </a>
-
-                    <a href="https://www.linkedin.com/in/sivesh-kommalapati" target="_blank" rel="noopener noreferrer"
-                        class="dot-link-card">
-                        <div class="dot-link-icon"><i class="fab fa-linkedin-in"></i></div>
-                        <div class="dot-link-info">
-                            <h3>LinkedIn</h3>
-                            <p>Professional Network &amp; Experience</p>
-                        </div>
-                    </a>
-
-                    <a href="index.html#certifications" class="dot-link-card">
-                        <div class="dot-link-icon"><i class="fas fa-certificate"></i></div>
-                        <div class="dot-link-info">
-                            <h3>Certifications</h3>
-                            <p>Azure, Oracle OCI, Wipro &amp; RPA</p>
-                        </div>
-                    </a>
-
-                    <a href="index.html#contact" class="dot-link-card">
-                        <div class="dot-link-icon"><i class="fas fa-envelope"></i></div>
-                        <div class="dot-link-info">
-                            <h3>Contact Sivesh</h3>
-                            <p>Send a direct message or inquiry</p>
-                        </div>
-                    </a>
+            <div class="card stat-card" data-module="notes-tasks">
+                <div class="stat-left">
+                    <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                    <div>
+                        <div class="stat-num" id="stat-tasks">0</div>
+                        <div class="stat-label">Tasks Today</div>
+                    </div>
                 </div>
+                <i class="fas fa-chevron-right" style="color:var(--dot-text-muted);"></i>
             </div>
-
-            <footer class="dot-footer">
-                <a href="index.html" class="dot-back-link"><i class="fas fa-arrow-left"></i> Back to Main Portfolio</a>
-                <span>&copy; 2026 Kommalapati Sivesh</span>
-            </footer>
+            <div class="card stat-card" data-module="placements">
+                <div class="stat-left">
+                    <div class="stat-icon"><i class="fas fa-briefcase"></i></div>
+                    <div>
+                        <div class="stat-num" id="stat-jobs">0</div>
+                        <div class="stat-label">Job Applications</div>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right" style="color:var(--dot-text-muted);"></i>
+            </div>
+            <div class="card stat-card" data-module="dsa">
+                <div class="stat-left">
+                    <div class="stat-icon"><i class="fas fa-code"></i></div>
+                    <div>
+                        <div class="stat-num" id="stat-dsa">0</div>
+                        <div class="stat-label">Coding Problems</div>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right" style="color:var(--dot-text-muted);"></i>
+            </div>
         </section>
+
+        <!-- 4. Quick Actions -->
+        <section>
+            <div class="section-head">
+                <h2><i class="fas fa-bolt" style="color:var(--dot-gold);"></i> Quick Actions</h2>
+                <button type="button" class="btn btn-sm btn-soft" data-module-open="security">
+                    Access your tools instantly <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+            <div class="quick-actions-grid">
+                <button type="button" class="qa-btn modify-only" id="qa-upload-doc"><i class="fas fa-cloud-upload-alt"></i><span>Upload Document</span></button>
+                <button type="button" class="qa-btn modify-only" id="qa-add-task"><i class="fas fa-calendar-plus"></i><span>Add Task</span></button>
+                <button type="button" class="qa-btn modify-only" id="qa-new-note"><i class="fas fa-sticky-note"></i><span>New Note</span></button>
+                <button type="button" class="qa-btn modify-only" id="qa-save-link"><i class="fas fa-link"></i><span>Save Link</span></button>
+                <button type="button" class="qa-btn" id="qa-view-stats"><i class="fas fa-chart-bar"></i><span>View Statistics</span></button>
+            </div>
+        </section>
+
+        <!-- 5–12. Hub Modules Grid -->
+        <section class="hub-grid">
+            <div class="card hub-card" data-module="projects">
+                <div class="hub-left">
+                    <div class="hub-icon"><i class="fas fa-rocket"></i></div>
+                    <div>
+                        <div class="hub-title">Live Projects</div>
+                        <div class="hub-desc">DocQevrilo &bull; ExpenseTracker &mdash; Manage deployments</div>
+                    </div>
+                </div>
+                <i class="fas fa-arrow-right"></i>
+            </div>
+
+            <div class="card hub-card" data-module="portfolio">
+                <div class="hub-left">
+                    <div class="hub-icon"><i class="fas fa-user-tie"></i></div>
+                    <div>
+                        <div class="hub-title">Profiles &amp; Portfolio</div>
+                        <div class="hub-desc">GitHub &bull; LinkedIn &bull; Certifications &bull; Resume</div>
+                    </div>
+                </div>
+                <i class="fas fa-arrow-right"></i>
+            </div>
+
+            <div class="card hub-card" data-module="placements">
+                <div class="hub-left">
+                    <div class="hub-icon"><i class="fas fa-briefcase"></i></div>
+                    <div>
+                        <div class="hub-title">Career &amp; Placements</div>
+                        <div class="hub-desc">Track applications and prepare for interviews.</div>
+                    </div>
+                </div>
+                <i class="fas fa-arrow-right"></i>
+            </div>
+
+            <div class="card hub-card" data-module="documents">
+                <div class="hub-left">
+                    <div class="hub-icon"><i class="fas fa-folder-open"></i></div>
+                    <div>
+                        <div class="hub-title">Personal Documents</div>
+                        <div class="hub-desc">Store, edit and manage your private files.</div>
+                    </div>
+                </div>
+                <i class="fas fa-arrow-right"></i>
+            </div>
+
+            <div class="card hub-card" data-module="dsa">
+                <div class="hub-left">
+                    <div class="hub-icon"><i class="fas fa-graduation-cap"></i></div>
+                    <div>
+                        <div class="hub-title">DSA &amp; Coding</div>
+                        <div class="hub-desc">Track Java, C &amp; topic progress regularly.</div>
+                    </div>
+                </div>
+                <i class="fas fa-arrow-right"></i>
+            </div>
+
+            <div class="card hub-card" data-module="academics">
+                <div class="hub-left">
+                    <div class="hub-icon"><i class="fas fa-book-open"></i></div>
+                    <div>
+                        <div class="hub-title">Academics</div>
+                        <div class="hub-desc">CGPA, attendance, exams &amp; assignments.</div>
+                    </div>
+                </div>
+                <i class="fas fa-arrow-right"></i>
+            </div>
+
+            <div class="card hub-card" data-module="notes-tasks">
+                <div class="hub-left">
+                    <div class="hub-icon"><i class="fas fa-edit"></i></div>
+                    <div>
+                        <div class="hub-title">Notes &amp; Tasks</div>
+                        <div class="hub-desc">Keep notes, snippets and manage tasks.</div>
+                    </div>
+                </div>
+                <i class="fas fa-arrow-right"></i>
+            </div>
+
+            <div class="card hub-card" data-module="finance">
+                <div class="hub-left">
+                    <div class="hub-icon"><i class="fas fa-wallet"></i></div>
+                    <div>
+                        <div class="hub-title">Finance Tracker</div>
+                        <div class="hub-desc">Track independent income, expenses &amp; budget.</div>
+                    </div>
+                </div>
+                <i class="fas fa-arrow-right"></i>
+            </div>
+
+            <div class="card hub-card" data-module="timetable" style="grid-column: 1 / -1;">
+                <div class="hub-left">
+                    <div class="hub-icon"><i class="fas fa-calendar-week"></i></div>
+                    <div>
+                        <div class="hub-title">MY TIMETABLE</div>
+                        <div class="hub-desc">Weekly 24-period college schedule, rooms, timings &amp; PDF export.</div>
+                    </div>
+                </div>
+                <i class="fas fa-arrow-right"></i>
+            </div>
+        </section>
+
+        <!-- Active Module Workspace -->
+        <section id="dot-workspace" class="card workspace-panel">
+            <div class="workspace-header">
+                <h2 id="workspace-title"><i class="fas fa-rocket" style="color:var(--dot-gold);"></i> Live Projects</h2>
+                <div id="workspace-actions" style="display:flex; gap:0.5rem; flex-wrap:wrap;"></div>
+            </div>
+            <div id="workspace-body">Loading module...</div>
+        </section>
+
+        <!-- 13 & 14. Security Center & Quick Links -->
+        <section class="split-row">
+            <div class="card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+                    <div style="display:flex; align-items:center; gap:0.85rem;">
+                        <div class="hub-icon"><i class="fas fa-shield-alt"></i></div>
+                        <div>
+                            <div style="display:flex; align-items:center; gap:0.5rem;">
+                                <h3>Security Center</h3>
+                                <span class="badge badge-success">Active</span>
+                            </div>
+                            <p class="hub-desc">Google OAuth + Authenticator 2FA verified.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-soft" data-module-open="security">
+                        View Details <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem;">
+                    <div>
+                        <h3><i class="fas fa-link" style="color:var(--dot-gold);"></i> Quick Links</h3>
+                        <p class="hub-desc">Editable shortcuts for your daily tools.</p>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-soft" data-module-open="links">
+                        Manage Links <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+                <div id="quick-links-bar" class="links-mini-grid"></div>
+            </div>
+        </section>
+
+        <!-- 15 & 16. Recent Activity & Upcoming Events -->
+        <section class="bottom-split">
+            <div class="card">
+                <div class="section-head">
+                    <h2><i class="fas fa-history" style="color:var(--dot-gold);"></i> Recent Activity</h2>
+                    <button type="button" class="btn btn-sm" id="refresh-summary-btn"><i class="fas fa-sync-alt"></i></button>
+                </div>
+                <div id="recent-activity-list" class="timeline-list">
+                    <p class="hub-desc">No recent activity yet.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-head">
+                    <h2><i class="fas fa-calendar-check" style="color:var(--dot-gold);"></i> Upcoming Events</h2>
+                    <button type="button" class="btn btn-sm btn-soft modify-only" id="add-event-btn"><i class="fas fa-plus"></i> Add</button>
+                </div>
+                <div id="upcoming-events-list" class="timeline-list">
+                    <p class="hub-desc">No upcoming events scheduled.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 17. Footer -->
+        <footer class="dash-footer">
+            <div>
+                <i class="fas fa-lock" style="color:var(--dot-gold);"></i>
+                <strong>DOT</strong> &mdash; Your Personal Command Center | Secure &bull; Productive &bull; Always With You
+            </div>
+            <div style="display:flex; gap:0.65rem; align-items:center;">
+                <button type="button" class="btn btn-sm btn-soft" id="export-backup-btn">
+                    <i class="fas fa-download"></i> Backup JSON
+                </button>
+                <a href="index.html" class="btn btn-sm"><i class="fas fa-home"></i> Portfolio</a>
+            </div>
+        </footer>
     </main>
 
+    <!-- Reusable Modal -->
+    <div id="dot-modal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="workspace-header">
+                <h3 id="dot-modal-title">Modal</h3>
+                <button type="button" class="btn btn-sm" id="dot-modal-close"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="dot-modal-body"></div>
+        </div>
+    </div>
+
     <script src="security.js?v=1"></script>
-    <script>
-        (function () {
-            const GOOGLE_CLIENT_ID = '263898657687-ji40cdrub0e49ghvkjqlgtklij2l4pfe.apps.googleusercontent.com';
-            // Replace with your deployed Render backend URL before production deploy
-            const RENDER_API_URL = 'https://siveshportfolobackend.onrender.com';
-            const isLocalHost = (
-                location.hostname === 'localhost' ||
-                location.hostname === '127.0.0.1' ||
-                /^192\.168\.\d+\.\d+$/.test(location.hostname) ||
-                /^10\.\d+\.\d+\.\d+$/.test(location.hostname)
-            );
-            const API_BASE = isLocalHost
-                ? `http://${location.hostname}:4000`
-                : RENDER_API_URL;
-
-            const SESSION_TOKEN_KEY = 'dot_session_token';
-            const PREAUTH_TOKEN_KEY = 'dot_preauth_token';
-
-            const lockView = document.getElementById('dot-lock-view');
-            const enrollView = document.getElementById('dot-enroll-view');
-            const verifyView = document.getElementById('dot-verify-view');
-            const unlockedView = document.getElementById('dot-unlocked-view');
-
-            const statusPill = document.getElementById('dot-auth-status');
-            const retryBtn = document.getElementById('dot-retry-btn');
-            const logoutBtn = document.getElementById('dot-logout-btn');
-
-            const qrImg = document.getElementById('dot-qr-img');
-            const manualKeyEl = document.getElementById('dot-manual-key');
-            const enrollForm = document.getElementById('dot-enroll-form');
-            const enrollCodeInput = document.getElementById('dot-enroll-code');
-            const enrollStatus = document.getElementById('dot-enroll-status');
-            const enrollSubmit = document.getElementById('dot-enroll-submit');
-
-            const verifyForm = document.getElementById('dot-verify-form');
-            const verifyCodeInput = document.getElementById('dot-verify-code');
-            const verifyStatus = document.getElementById('dot-verify-status');
-            const verifySubmit = document.getElementById('dot-verify-submit');
-
-            const userAvatar = document.getElementById('dot-user-avatar');
-            const userFallback = document.getElementById('dot-user-fallback');
-            const userName = document.getElementById('dot-user-name');
-            const userEmail = document.getElementById('dot-user-email');
-
-            const themeBtn = document.getElementById('dot-theme-btn');
-            const themeIcon = document.getElementById('dot-theme-icon');
-
-            let tokenClient = null;
-            let isAuthenticating = false;
-            let autoTriggered = false;
-            let lastAuthWasAuto = false;
-
-            if (localStorage.getItem('theme') === 'light') {
-                document.body.classList.add('light-mode');
-                themeIcon.classList.replace('fa-moon', 'fa-sun');
-            }
-
-            themeBtn.addEventListener('click', () => {
-                const isLight = document.body.classList.toggle('light-mode');
-                localStorage.setItem('theme', isLight ? 'light' : 'dark');
-                themeIcon.classList.toggle('fa-sun', isLight);
-                themeIcon.classList.toggle('fa-moon', !isLight);
-            });
-
-            function showOnly(section) {
-                [lockView, enrollView, verifyView, unlockedView].forEach(el => el.classList.add('hidden'));
-                section.classList.remove('hidden');
-            }
-
-            function setPill(el, message, type) {
-                el.classList.remove('hidden', 'error');
-                if (type === 'error') el.classList.add('error');
-                const icon = type === 'loading'
-                    ? 'fa-spinner fa-spin'
-                    : (type === 'error' ? 'fa-exclamation-circle' : 'fa-shield-alt');
-                el.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
-            }
-
-            async function apiFetch(path, options = {}) {
-                const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-                const sessionToken = sessionStorage.getItem(SESSION_TOKEN_KEY);
-                const preauthToken = sessionStorage.getItem(PREAUTH_TOKEN_KEY);
-                if (sessionToken) headers['Authorization'] = `Bearer ${sessionToken}`;
-                if (preauthToken) headers['X-Dot-Preauth'] = preauthToken;
-
-                let response;
-                try {
-                    response = await fetch(`${API_BASE}${path}`, {
-                        ...options,
-                        headers,
-                        credentials: 'include'
-                    });
-                } catch (networkErr) {
-                    throw new Error(`Cannot reach auth server (${API_BASE}). Ensure the backend is running and CORS allows ${location.origin}.`);
-                }
-                const data = await response.json().catch(() => ({}));
-                if (!response.ok) {
-                    throw new Error(data.error || `Request failed (${response.status})`);
-                }
-                return data;
-            }
-
-            function showUnlocked(user) {
-                showOnly(unlockedView);
-                userName.textContent = user.name || 'Google User';
-                userEmail.textContent = `${user.email || 'Verified'} · 2FA Protected`;
-
-                const initial = (user.name || user.email || 'G').trim().charAt(0).toUpperCase();
-                userFallback.textContent = initial;
-
-                if (user.picture) {
-                    userAvatar.src = user.picture;
-                    userAvatar.style.display = 'block';
-                    userFallback.style.display = 'none';
-                    userAvatar.onerror = () => {
-                        userAvatar.style.display = 'none';
-                        userFallback.style.display = 'flex';
-                    };
-                } else {
-                    userAvatar.style.display = 'none';
-                    userFallback.style.display = 'flex';
-                }
-            }
-
-            function showLocked(msg, type) {
-                showOnly(lockView);
-                retryBtn.disabled = false;
-                setPill(statusPill, msg || 'Authentication required to unlock this page.', type || 'info');
-            }
-
-            async function verifyGoogleWithServer(payload) {
-                setPill(statusPill, 'Verifying Google identity with server...', 'loading');
-                try {
-                    const data = await apiFetch('/api/dot/google/verify', {
-                        method: 'POST',
-                        body: JSON.stringify(payload)
-                    });
-                    if (data.preauthToken) {
-                        sessionStorage.setItem(PREAUTH_TOKEN_KEY, data.preauthToken);
-                    }
-                    isAuthenticating = false;
-                    retryBtn.disabled = false;
-
-                    if (data.totpEnabled) {
-                        verifyStatus.classList.add('hidden');
-                        verifyCodeInput.value = '';
-                        showOnly(verifyView);
-                        verifyCodeInput.focus();
-                    } else {
-                        await startTotpEnrollment();
-                    }
-                } catch (err) {
-                    isAuthenticating = false;
-                    showLocked(err.message || 'Server verification failed. Please retry.', 'error');
-                }
-            }
-
-            function handleGoogleAccessToken(accessToken) {
-                return verifyGoogleWithServer({ accessToken });
-            }
-
-            async function startTotpEnrollment() {
-                setPill(statusPill, 'Generating Google Authenticator QR code...', 'loading');
-                try {
-                    const data = await apiFetch('/api/dot/totp/enroll', { method: 'POST' });
-                    qrImg.src = data.qrCodeDataUrl;
-                    manualKeyEl.textContent = `Secret Key: ${data.manualEntryKey}`;
-                    enrollStatus.classList.add('hidden');
-                    enrollCodeInput.value = '';
-                    showOnly(enrollView);
-                    enrollCodeInput.focus();
-                } catch (err) {
-                    showLocked(err.message || 'Could not generate QR code.', 'error');
-                }
-            }
-
-            function triggerGoogleAuth(isAuto) {
-                if (!tokenClient || isAuthenticating) return;
-                isAuthenticating = true;
-                lastAuthWasAuto = Boolean(isAuto);
-                retryBtn.disabled = true;
-                setPill(statusPill, isAuto ? 'Opening Google Sign-In...' : 'Waiting for Google Sign-In...', 'loading');
-                try {
-                    tokenClient.requestAccessToken({ prompt: 'select_account' });
-                } catch {
-                    isAuthenticating = false;
-                    showLocked('Could not open Google Sign-In. Click below to retry.', 'error');
-                }
-            }
-
-            function initGoogleClient(shouldAutoTrigger) {
-                if (window.google && google.accounts && google.accounts.oauth2) {
-                    tokenClient = google.accounts.oauth2.initTokenClient({
-                        client_id: GOOGLE_CLIENT_ID,
-                        scope: 'https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile',
-                        callback: (tokenResponse) => {
-                            if (tokenResponse && tokenResponse.access_token) {
-                                handleGoogleAccessToken(tokenResponse.access_token);
-                            } else {
-                                isAuthenticating = false;
-                                showLocked('Google authentication did not complete. Please retry.', 'error');
-                            }
-                        },
-                        error_callback: (err) => {
-                            isAuthenticating = false;
-                            const errType = err && err.type ? err.type : 'cancelled';
-                            if (errType === 'popup_blocked_by_browser' || errType === 'popup_failed_to_open') {
-                                if (lastAuthWasAuto) {
-                                    showLocked('Click "Continue with Google" to sign in and unlock.', 'info');
-                                } else {
-                                    showLocked('Your browser blocked the sign-in popup. Please allow popups for this site and click "Continue with Google".', 'error');
-                                }
-                            } else if (errType === 'popup_closed') {
-                                if (lastAuthWasAuto) {
-                                    showLocked('Click "Continue with Google" to sign in and unlock.', 'info');
-                                } else {
-                                    showLocked('Sign-in was cancelled. Click "Continue with Google" to retry.', 'error');
-                                }
-                            } else {
-                                showLocked(`Authentication error (${errType}). Please retry.`, 'error');
-                            }
-                        }
-                    });
-
-                    // Use Google One Tap on initial load (no blocked popup); manual button uses OAuth popup
-                    if (shouldAutoTrigger && !autoTriggered && google.accounts.id) {
-                        autoTriggered = true;
-                        try {
-                            google.accounts.id.initialize({
-                                client_id: GOOGLE_CLIENT_ID,
-                                callback: (res) => {
-                                    if (res && res.credential) {
-                                        verifyGoogleWithServer({ idToken: res.credential });
-                                    }
-                                }
-                            });
-                            google.accounts.id.prompt();
-                        } catch {
-                            // Silently fall back to manual "Continue with Google" button
-                        }
-                    }
-                } else {
-                    setTimeout(() => initGoogleClient(shouldAutoTrigger), 150);
-                }
-            }
-
-            enrollForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const code = enrollCodeInput.value.trim();
-                enrollSubmit.disabled = true;
-                setPill(enrollStatus, 'Verifying 6-digit code...', 'loading');
-                try {
-                    const data = await apiFetch('/api/dot/totp/confirm', {
-                        method: 'POST',
-                        body: JSON.stringify({ code })
-                    });
-                    sessionStorage.removeItem(PREAUTH_TOKEN_KEY);
-                    if (data.sessionToken) sessionStorage.setItem(SESSION_TOKEN_KEY, data.sessionToken);
-                    showUnlocked(data.user);
-                } catch (err) {
-                    setPill(enrollStatus, err.message || 'Invalid code. Try again.', 'error');
-                } finally {
-                    enrollSubmit.disabled = false;
-                }
-            });
-
-            verifyForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const code = verifyCodeInput.value.trim();
-                verifySubmit.disabled = true;
-                setPill(verifyStatus, 'Verifying 6-digit code...', 'loading');
-                try {
-                    const data = await apiFetch('/api/dot/totp/verify', {
-                        method: 'POST',
-                        body: JSON.stringify({ code })
-                    });
-                    sessionStorage.removeItem(PREAUTH_TOKEN_KEY);
-                    if (data.sessionToken) sessionStorage.setItem(SESSION_TOKEN_KEY, data.sessionToken);
-                    showUnlocked(data.user);
-                } catch (err) {
-                    setPill(verifyStatus, err.message || 'Invalid code. Try again.', 'error');
-                } finally {
-                    verifySubmit.disabled = false;
-                }
-            });
-
-            retryBtn.addEventListener('click', () => {
-                if (!tokenClient) {
-                    initGoogleClient(true);
-                    return;
-                }
-                triggerGoogleAuth(false);
-            });
-
-            logoutBtn.addEventListener('click', async () => {
-                try {
-                    await apiFetch('/api/dot/logout', { method: 'POST' });
-                } catch { }
-                sessionStorage.removeItem(SESSION_TOKEN_KEY);
-                sessionStorage.removeItem(PREAUTH_TOKEN_KEY);
-                if (window.google && google.accounts && google.accounts.id) {
-                    google.accounts.id.disableAutoSelect();
-                }
-                showLocked('Signed out. Authenticate with Google + Authenticator to unlock again.', 'info');
-            });
-
-            // Boot: check existing backend session first
-            (async function checkSession() {
-                try {
-                    const data = await apiFetch('/api/dot/session', { method: 'GET' });
-                    if (data && data.authenticated && data.user) {
-                        showUnlocked(data.user);
-                        initGoogleClient(false);
-                        return;
-                    }
-                } catch {
-                    sessionStorage.removeItem(SESSION_TOKEN_KEY);
-                }
-                if (/^(192\.168\.|10\.)/.test(location.hostname)) {
-                    const localhostUrl = `${location.protocol}//localhost${location.port ? ':' + location.port : ''}${location.pathname}`;
-                    showOnly(lockView);
-                    retryBtn.disabled = false;
-                    statusPill.classList.remove('hidden');
-                    statusPill.classList.add('error');
-                    statusPill.innerHTML = `<i class="fas fa-exclamation-circle"></i><span>Google Sign-In does not allow IP addresses (${location.hostname}). <a href="${localhostUrl}" style="color:#fde047;text-decoration:underline;">Open on localhost instead</a></span>`;
-                    return;
-                }
-                showLocked('Google Sign-In required to continue.', 'info');
-                initGoogleClient(true);
-            })();
-        })();
-    </script>
+    <script src="dot-dashboard.js?v=1"></script>
 </body>
 
 </html>
